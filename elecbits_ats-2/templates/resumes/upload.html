@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Resume · Elecbits ATS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Upload Resume</h1>
+
+<div class="grid grid-2">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <p style="color:var(--danger);margin:4px 0 0;">{{ field.errors|striptags }}</p>
+        {% endif %}
+      {% endfor %}
+      <p class="muted">PDF, DOC, or DOCX. Max 5 MB.</p>
+      <button type="submit" class="btn btn-primary" style="margin-top:12px;">Upload</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Recently uploaded</h3>
+    {% if recent_resumes %}
+    <table>
+      <thead>
+        <tr><th>Candidate</th><th>File</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent_resumes %}
+        <tr>
+          <td><a href="{% url 'applications:detail' r.candidate_id %}">{{ r.candidate.full_name }}</a></td>
+          <td>{{ r.original_filename }}</td>
+          <td>{{ r.created_at|date:"M j, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Nothing uploaded yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

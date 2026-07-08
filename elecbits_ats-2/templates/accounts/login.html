@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · Elecbits ATS{% endblock %}
+
+{% block auth_content %}
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;">
+  <div class="card" style="width:100%; max-width:380px;">
+    <h2 style="margin-top:0;margin-bottom:4px;">Elecbits ATS</h2>
+    <p class="muted" style="margin-top:0;">Sign in to your dashboard</p>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <ul class="messages" style="background:#fee2e2;border-color:#fecaca;color:#991b1b;">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <label for="{{ form.email.id_for_label }}">Email</label>
+      {{ form.email }}
+
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+
+      <button type="submit" class="btn btn-primary" style="margin-top:20px;width:100%;">
+        Log in
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

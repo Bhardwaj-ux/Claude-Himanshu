@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Settings · Elecbits ATS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Settings</h1>
+<p class="muted">Update your display name and theme.</p>
+
+<div class="card" style="max-width:480px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}
+        <p class="muted" style="margin:4px 0 0;font-weight:400;">{{ field.help_text }}</p>
+      {% endif %}
+      {% if field.errors %}
+        <p style="color:var(--danger);margin:4px 0 0;">{{ field.errors|striptags }}</p>
+      {% endif %}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="margin-top:20px;">Save changes</button>
+  </form>
+</div>
+{% endblock %}

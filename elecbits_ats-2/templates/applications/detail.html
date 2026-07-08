@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ candidate.full_name }} · Elecbits ATS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ candidate.full_name }}</h1>
+<p class="muted">
+  {{ candidate.email }}{% if candidate.phone %} · {{ candidate.phone }}{% endif %}
+</p>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">Application details</h3>
+    <p><strong>Job:</strong> {{ candidate.job.title|default:"—" }}</p>
+    <p><strong>Skills:</strong> {{ candidate.skills_display|default:"—" }}</p>
+    <p><strong>Notes:</strong><br />{{ candidate.notes|linebreaksbr|default:"—" }}</p>
+    <p class="muted">Added {{ candidate.created_at|date:"M j, Y" }}</p>
+    <a class="btn" href="{% url 'applications:edit' candidate.pk %}">Edit candidate</a>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Status</h3>
+    <span class="badge badge-{{ candidate.status }}">{{ candidate.get_status_display }}</span>
+
+    <form method="post" action="{% url 'applications:status_update' candidate.pk %}" style="margin-top:16px;">
+      {% csrf_token %}
+      <label for="status-select">Update status</label>
+      <select name="status" id="status-select">
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if value == candidate.status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary" style="margin-top:12px;">Update</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <h3 style="margin-top:0;">Resumes</h3>
+  {% if candidate.resumes.all %}
+  <table>
+    <thead>
+      <tr><th>File</th><th>Uploaded</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for resume in candidate.resumes.all %}
+      <tr>
+        <td>{{ resume.original_filename }}</td>
+        <td>{{ resume.created_at|date:"M j, Y H:i" }}</td>
+        <td><a href="{{ resume.file.url }}" target="_blank" rel="noopener">Download</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No resume uploaded yet.</p>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'resumes:upload' %}?candidate={{ candidate.pk }}">Upload resume</a>
+</div>
+{% endblock %}

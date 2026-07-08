@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Candidates · Elecbits ATS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Candidates</h1>
+
+<form method="get" class="actions" style="margin-bottom:20px;align-items:flex-start;">
+  <div style="flex:1;min-width:220px;">
+    {{ search_form.q }}
+  </div>
+  <div style="width:200px;">
+    {{ search_form.status }}
+  </div>
+  <button type="submit" class="btn" style="margin-top:6px;">Search</button>
+  {% if request.GET.q or request.GET.status %}
+    <a class="btn" style="margin-top:6px;" href="{% url 'applications:list' %}">Clear</a>
+  {% endif %}
+</form>
+
+{% if candidates %}
+<table>
+  <thead>
+    <tr><th>Name</th><th>Job</th><th>Skills</th><th>Status</th><th>Applied</th></tr>
+  </thead>
+  <tbody>
+    {% for c in candidates %}
+    <tr>
+      <td>
+        <a href="{% url 'applications:detail' c.pk %}">{{ c.full_name }}</a><br />
+        <span class="muted">{{ c.email }}</span>
+      </td>
+      <td>{{ c.job.title|default:"—" }}</td>
+      <td>{{ c.skills_display|default:"—" }}</td>
+      <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+      <td>{{ c.created_at|date:"M j, Y" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No candidates match. <a href="{% url 'applications:create' %}">Add a candidate</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs · Elecbits ATS{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Job Titles</h1>
+<p class="muted">All open and closed roles.</p>
+
+{% if jobs %}
+<table>
+  <thead>
+    <tr>
+      <th>Title</th><th>Department</th><th>Location</th><th>Type</th>
+      <th>Status</th><th>Candidates</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for job in jobs %}
+    <tr>
+      <td>{{ job.title }}</td>
+      <td>{{ job.department|default:"—" }}</td>
+      <td>{{ job.location|default:"—" }}</td>
+      <td>{{ job.get_employment_type_display }}</td>
+      <td>{{ job.get_status_display }}</td>
+      <td>{{ job.candidate_count }}</td>
+      <td><a href="{% url 'jobs:edit' job.pk %}">Edit</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No jobs yet. <a href="{% url 'jobs:create' %}">Create the first job title</a>.</p>
+{% endif %}
+{% endblock %}
